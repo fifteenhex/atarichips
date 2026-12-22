@@ -1,0 +1,26 @@
+// atarichips.vlt - Verilator lint waivers. Each one states why the style
+// is deliberate. A waiver for a real defect does not belong here.
+//
+// The tool tokenises this file before removing comments, so a single
+// quote character in a comment begins a sized literal and the error is
+// reported on a later, unrelated line. Do not use apostrophes here.
+//
+// SPDX-License-Identifier: GPL-2.0-or-later
+
+`verilator_config
+
+// ac_sync exports level, now, rise and fall; most instances want one or two.
+lint_off -rule PINCONNECTEMPTY
+
+// A register bus carries all sixteen data bits to every register; a
+// register that implements fewer leaves the rest unread, as the chip does.
+lint_off -rule UNUSEDSIGNAL -file "*/tt_shifter.sv" -match "*din*"
+lint_off -rule UNUSEDSIGNAL -file "*/tt_mcu_video.sv" -match "*din*"
+// The DMA channel registers are odd bytes and the residue is read only:
+// nothing is written through the upper byte lane.
+lint_off -rule UNUSEDSIGNAL -file "*/tt_dmac.sv" -match "*uds*"
+lint_off -rule UNUSEDSIGNAL -file "*/tt_dmac.sv" -match "*din*"
+// The ST DMA mode register stores all nine written bits; bits 5 and 0
+// are reserved and not used (EHS, Integration Guide p.16-18).
+lint_off -rule UNUSEDSIGNAL -file "*/stdma.sv" -match "*din*"
+lint_off -rule UNUSEDSIGNAL -file "*/stdma.sv" -match "*mode*"
