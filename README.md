@@ -23,7 +23,7 @@ custom register, each with the document that settles it.
 | TTVIDEO (TT shifter)    | C398082-001A               | all six modes, both palettes, banks, duochrome, hyper mono, smear, sync | tb_tt_video (with the MCU's counter) | no   | yes          | [doc/tt_shifter.md](doc/tt_shifter.md) |
 | MCU (memory controller) | C301225-001A               | video base and counter, FF8001                                          | with TTVIDEO                         | no   | with TTVIDEO | [doc/tt_mcu.md](doc/tt_mcu.md)         |
 | GLUE (decode, SCU)      | C301224-001                | decode, SCU, interrupt priority, protection, bus timer                  | tb_tt_glue                           | no   | no           | [doc/tt_glue.md](doc/tt_glue.md)       |
-| SCSI/SCC DMA            | C301223-001A + C300581-001 | registers, two assembly words, residue, both directions                 | tb_tt_dmac                           | no   | no           | [doc/tt_dmac.md](doc/tt_dmac.md)       |
+| SCSI/SCC DMA            | C301223-001A + C300581-001 | registers, two assembly words, residue, both directions                 | tb_tt_dmac                           | no   | yes          | [doc/tt_dmac.md](doc/tt_dmac.md)       |
 | ST DMA (ACSI/floppy)    | C398739-001A               | registers, two 16-byte FIFOs, sector count, both directions             | tb_stdma                             | no   | no           | [doc/stdma.md](doc/stdma.md)           |
 
 Gates as of this commit: `make check` lint clean and **365 checks**
