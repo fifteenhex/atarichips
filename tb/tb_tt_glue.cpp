@@ -188,6 +188,7 @@ static void protection() {
         {0x00000800, FC_UD, true, false, "user read of RAM 000800"},
         {0xffd00010, FC_SD, false, true, "write to FFD000xx"},
         {0x00000004, FC_CPU, true, false, "CPU space at the same address"},
+        {0x00000004, FC_CPU, false, false, "a CPU space write there (not memory, no ROM rule)"},
     };
     for (auto &x : t) {
         at(x.a, x.fc, x.rw);
