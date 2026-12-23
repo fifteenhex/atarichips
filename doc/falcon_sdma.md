@@ -88,7 +88,7 @@ field carries it in bits 2:1 is Hatari's.
   two bits) is not modelled.
 * The bus cycle: the DMA ports are request/acknowledge, longword reads
   for playback, word writes for record.
-* No pin table, no bridge.
+* No pin table. The C bridge is `rtlbridge/atarichips_falconsnd.h`.
 
 ## Gates
 

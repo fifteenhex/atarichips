@@ -63,11 +63,12 @@ static void mem_drive() {
 struct dot { bool de, hs, vs, bl; uint32_t rgb; };
 static std::vector<dot> dots;        // since the last clear
 static bool recording, rec_underrun;
-static long vbls, hbls, reps, rec_vbl, rec_hbl;
+static long vbls, hbls, reps, rec_vbl, rec_hbl, rec_acks;
 static int dotdiv = 1;
 static void clk1() {
     top->dot_en = (clocks % dotdiv) == 0;
     mem_drive();
+    if (recording && top->vack && top->vload) rec_acks++;
     bool d = top->dot_en;
     top->clk = 0; top->eval();
     top->clk = 1; top->eval();
@@ -224,19 +225,19 @@ static void load_stpal() {
 
 // one frame, cut at the vertical sync's rising edges
 struct frame { int lines_total = 0, de_lines = 0, de_w = -1; bool w_ok = true; long dots = 0;
-               long vbl = 0, hbl = 0, first_de = -1; bool underrun = false;
+               long vbl = 0, hbl = 0, first_de = -1, acks = 0; bool underrun = false;
                long hs_period = -1; std::vector<std::vector<uint32_t>> rows; long de_from_hs = -1; };
 static frame grab(const mode &m) {
     // wait for a vertical sync, then record to the next one
     while (!top->vsync) clk1();
     while (top->vsync) clk1();
-    dots.clear(); recording = true; rec_vbl = rec_hbl = 0; rec_underrun = false;
+    dots.clear(); recording = true; rec_vbl = rec_hbl = 0; rec_underrun = false; rec_acks = 0;
     while (!top->vsync) clk1();
     while (top->vsync) clk1();
     recording = false;
     frame f;
     f.dots = dots.size();
-    f.vbl = rec_vbl; f.hbl = rec_hbl; f.underrun = rec_underrun;
+    f.vbl = rec_vbl; f.hbl = rec_hbl; f.underrun = rec_underrun; f.acks = rec_acks;
     std::vector<uint32_t> row;
     bool pde = false; long last_hs = -1, prev_hs = -1; bool phs = false;
     for (size_t i = 0; i < dots.size(); i++) {
@@ -310,6 +311,18 @@ static void test_mode(const char *name, mode m, uint32_t base, int gs) {
     long bad = compare(m, base, g);
     ckv("[D] every pixel: the memory's planes/words through the palette", bad, 0);
     ck("no underrun", !f.underrun);
+    {
+        // [U] a line reads its own words: VWRAP from its address, in
+        // 64-bit entries, and nothing past them
+        long want = 0;
+        int wpl = m.xres * m.bpp / 16;
+        for (int y = 0; y < m.yres * (m.dbl ? 2 : 1); y++) {
+            int line = m.dbl ? y / 2 : y;
+            uint32_t la = base + (uint32_t)line * (wpl + m.lof) * 2;
+            want += (((la >> 1) & 3) + wpl + 3) >> 2;
+        }
+        ckv("[U] the fetch reads each line's words and no more (64-bit loads a frame)", f.acks, want);
+    }
     ppm(name, g);
 }
 

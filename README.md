@@ -28,15 +28,15 @@ is Hatari's reading and marked unverified.
 | GLUE (decode, SCU)      | C301224-001                | decode, SCU, interrupt priority, protection, bus timer                  | tb_tt_glue                           | no   | no           | [doc/tt_glue.md](doc/tt_glue.md)         |
 | SCSI/SCC DMA            | C301223-001A + C300581-001 | registers, two assembly words, residue, both directions                 | tb_tt_dmac                           | no   | yes          | [doc/tt_dmac.md](doc/tt_dmac.md)         |
 | ST DMA (ACSI/floppy)    | C398739-001A               | registers, two 16-byte FIFOs, sector count, both directions             | tb_stdma                             | no   | no           | [doc/stdma.md](doc/stdma.md)             |
-| VIDEL (Falcon video)    | -                          | 1/2/4/8 planes, true colour, both palettes, atafb's timing model        | tb_videl (13 modes, every pixel)     | no   | no           | [doc/videl.md](doc/videl.md)             |
+| VIDEL (Falcon video)    | -                          | 1/2/4/8 planes, true colour, both palettes, atafb's timing model        | tb_videl (13 modes, every pixel)     | no   | yes          | [doc/videl.md](doc/videl.md)             |
 | COMBEL (Falcon decode)  | -                          | 24-bit decode, bus timer, interrupt priority, FF8006/7, joystick ports  | tb_combel                            | no   | no           | [doc/combel.md](doc/combel.md)           |
-| Falcon sound (SDMA)     | -                          | play/record DMA, 4x4 matrix, codec adder/gain/attenuation, prescaler    | tb_falcon_sdma                       | no   | no           | [doc/falcon_sdma.md](doc/falcon_sdma.md) |
+| Falcon sound (SDMA)     | -                          | play/record DMA, 4x4 matrix, codec adder/gain/attenuation, prescaler    | tb_falcon_sdma                       | no   | yes          | [doc/falcon_sdma.md](doc/falcon_sdma.md) |
 
-Gates as of this commit: `make check` lint clean and **643 checks**
+Gates as of this commit: `make check` lint clean and **655 checks**
 (tb_tt_video 110, tb_tt_glue 154, tb_tt_dmac 59, tb_stdma 42, tb_videl
-147, tb_combel 65, tb_falcon_sdma 66); `make mutants` **196 of 196
-caught** (the TT's 107: 37, 36, 17, 17; the Falcon's 89: videl 30,
-combel 23, falcon_sdma 36); `make -C rtlbridge check` 27 checks. `make
+159, tb_combel 65, tb_falcon_sdma 66); `make mutants` **197 of 197
+caught** (the TT's 107: 37, 36, 17, 17; the Falcon's 90: videl 31,
+combel 23, falcon_sdma 36); `make -C rtlbridge check` 53 checks (the Falcon's two bridges 26 of them). `make
 area`: tt_video 19279 cells / 3619 flops (the palette is flops), stdma
 2069 / 326, tt_dmac 1687 / 274, tt_glue 535 / 42, videl 21428 / 5140
 (its palette too), falcon_sdma 23876 / 1149, combel 460 / 24. `JOBS=n`

@@ -181,6 +181,13 @@ module videl (
         in_win = (s <= e) ? (x >= s && x < e) : (x >= s || x < e);
     endfunction
     wire hde_now = in_win(hc, p_gs, p_ge);
+    // the line after this one: displayed? and its first word
+    wire [11:0] nvn  = 12'(vc) + ((interlace || hc >= half) ? 12'd1 : 12'd2);
+    wire [10:0] nvw  = (nvn > 12'(vft)) ? 11'(nvn - 12'(vft) - 12'd1) : 11'(nvn);
+    wire        next_vd = nvw >= vdb && nvw < vde;
+    wire [23:1] next_la = !vdisp ? line_addr
+                        : (dbl && !dbl_second) ? line_addr
+                        : line_addr + 23'(vwrap) + 23'(lof);
     wire hnb_now = in_win(hc, p_be, p_bb);
     wire hs_now  = hc >= p_hs;
 
@@ -192,9 +199,10 @@ module videl (
     logic [2:0]  fq_n;           // entries held
     logic [1:0]  fq_w;           // the next word within the head entry
     logic [23:3] fa;             // the next entry to load
-    logic        fetching;       // this line's data is wanted
+    logic        fetching;       // a line's data is wanted
+    logic [9:0]  fents;          // its 64-bit entries still to load
     logic        vwait;          // the ack is in: the address moves this clock
-    assign vload = fetching && fq_n < 3'd4 && !vwait && !rst;
+    assign vload = fetching && fents != 10'd0 && fq_n < 3'd4 && !vwait && !rst;
     assign vaddr = fa;
     wire fq_has = fq_n != 3'd0;
     wire [15:0] fq_word = fq[fq_h][63 - 16 * int'(fq_w) -: 16];
@@ -258,7 +266,7 @@ module videl (
             // odd halflines and every Vxx is odd (atafb's note)
             hc <= '0; vc <= 11'd1; vdisp <= 1'b0; vnb <= 1'b0; dbl_second <= 1'b0;
             line_addr <= '0; vcnt <= '0;
-            fq_h <= '0; fq_n <= '0; fq_w <= '0; fa <= '0; fetching <= 1'b0;
+            fq_h <= '0; fq_n <= '0; fq_w <= '0; fa <= '0; fetching <= 1'b0; fents <= '0;
             nk <= '0; pc <= '0; px <= '0; underrun <= 1'b0;
             hsync <= 1'b0; vsync <= 1'b0; de <= 1'b0; blank <= 1'b1; r <= '0; g <= '0; b <= '0;
             for (int i = 0; i < 16; i++) begin stpal[i] <= '0; cur[i] <= '0; nxt[i] <= '0; end
@@ -321,6 +329,7 @@ module videl (
             if (vload && vack) begin
                 fq[2'(fq_h + 2'(fq_n))] <= vdata;
                 fa <= fa + 21'd1;
+                fents <= fents - 10'd1;
                 vwait <= 1'b1;
             end
             if (load_word) begin
@@ -374,17 +383,22 @@ module videl (
                 end
                 if (hc + 18'd1 == p_hs) hbl <= 1'b1;
             end
-            // a display line's fetch starts with the line (hc 0); it stops
-            // and empties at the next line's start
-            if (dot_en && hc_last) begin
-                fetching <= 1'b0; fq_n <= '0; nk <= '0;
-            end
-            if (dot_en && hc == 18'd0 && vdisp) begin
-                logic [23:1] la;
-                // a doubled line's second showing: line_addr has not moved
-                la = line_addr;
-                fetching <= 1'b1; fq_n <= '0; fq_h <= '0; fq_w <= la[2:1]; fa <= la[23:3]; nk <= '0;
-                vcnt <= la;
+            // THE NEXT LINE'S FETCH STARTS WHERE THIS LINE'S DISPLAY ENDS,
+            // and reads exactly its words (VWRAP from the line's address):
+            // so the first group is in before the next line's display
+            // starts, and with no line offset the addresses run on from
+            // line to line, which is what a fetch that reads ahead (the
+            // board's) wants. (A choice; when the real VIDEL reads is not
+            // known.)
+            if (dot_en && hc == p_ge) begin
+                if (next_vd) begin
+                    fetching <= 1'b1; fq_n <= '0; fq_h <= '0; fq_w <= next_la[2:1];
+                    fa <= next_la[23:3]; nk <= '0;
+                    fents <= 10'((11'(next_la[2:1]) + 11'(vwrap) + 11'd3) >> 2);
+                    vcnt <= next_la;
+                end else begin
+                    fetching <= 1'b0; fq_n <= '0; nk <= '0; fents <= '0;
+                end
             end
 
             // ---------------- the pixels ----------------

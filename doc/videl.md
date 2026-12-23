@@ -43,10 +43,14 @@ is marked [D] in the testbench: the pixel formats.
 | border colour: palette entry 0                                                                                                                   | H (true colour)              |
 
 The display fetch is a request/acknowledge port like TTVIDEO's: 64 bits
-at an 8-byte-aligned address, answered any number of clocks later; four
-entries are fetched ahead, and a 16-pixel group's words are loaded into
-a second buffer while the first is shown. A group not loaded in time
-sets `underrun` (sticky for the frame).
+at an 8-byte-aligned address, answered any number of clocks later. A
+line's fetch starts where the previous line's display ends and reads
+exactly that line's VWRAP words (from its first word's 64-bit entry):
+four entries ahead at most, a 16-pixel group's words loaded into a
+second buffer while the first is shown. With no line offset the
+addresses run on from line to line, which is what a board's fetch that
+reads ahead wants. A group not loaded in time sets `underrun` (sticky
+for the frame).
 
 ## Unverified facts
 
@@ -61,6 +65,8 @@ sets `underrun` (sticky for the frame).
   (at the vertical sync).
 * That a VFT reached at a line's end waits half a line before the frame
   wraps (keeps lines on odd halflines after a mode change).
+* When the real VIDEL fetches a line, and that it reads VWRAP words and
+  no more.
 
 ## Gaps
 
@@ -70,10 +76,11 @@ sets `underrun` (sticky for the frame).
 * The STE palette's byte-write quirk (Hatari: a byte written to one half
   is written to both).
 * HFS, HEE and the sync polarities (VCO bits 5, 6) are stored only.
-* No pin table, no bridge.
+* No pin table.
 
 ## Gates
 
-`make check-videl`: 147 checks over 13 modes, every pixel of every
+`make check-videl`: 159 checks over 13 modes, every pixel of every
 frame compared with the memory's contents through the palette (random
-data). `make mutants-videl`: every mutant caught (count in the README).
+data), and every frame's 64-bit loads counted. `make -C rtlbridge
+check`: `test_videl`, the C bridge (`atarichips_videl.h`). `make mutants-videl`: every mutant caught (count in the README).
