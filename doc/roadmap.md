@@ -27,18 +27,23 @@ MFPs, SCC, 5380, PSG, ACIAs and RTC.
 
 ## Falcon030
 
-| Chip            | Function                                                 | Status      |
-| --------------- | -------------------------------------------------------- | ----------- |
-| VIDEL           | programmable video, ST/STE compatible modes, true colour | not started |
-| COMBEL          | memory controller, bus glue                              | not started |
-| SDMA / crossbar | sound DMA, the matrix between DMA, DSP, ADC, DAC         | not started |
+| Chip            | Function                                                 | Status                                                                 |
+| --------------- | -------------------------------------------------------- | ---------------------------------------------------------------------- |
+| VIDEL           | programmable video, ST/STE compatible modes, true colour | core, tb_videl, mutants; every register unverified (no document)       |
+| COMBEL          | memory controller, bus glue                              | decode, bus timer, interrupts, own registers; no BLITTER, no DRAM side |
+| SDMA / crossbar | sound DMA, the matrix between DMA, DSP, ADC, DAC         | core, tb_falcon_sdma, mutants; registers Hatari's (unverified)         |
 
 The Falcon030 Developer Documentation (25 Jan 1993) is in the refs. Its
 Hardware Reference Guide (v2.1, 1 Oct 1992) documents the expansion
 port, the video port and genlock, and the DSP and audio matrix -- but
 has NO register map for VIDEL: Atari never published one. VIDEL's
-registers would therefore rest on Hatari's `videl.c`, EmuTOS and the
-community's notes, every one of them an unverified fact, unless a
-document turns up. The sound matrix and its DMA are the better first
-Falcon target. The Falcon schematics (Rev A, G, L) are on the archive
-for the pin tables.
+registers therefore rest on Hatari's `videl.c`, Linux's atafb and
+EmuTOS's behaviour, every one of them an unverified fact (doc/videl.md),
+until a document turns up. All three run EmuTOS 1.4 to its desktop in
+smol68k's Falcon030 build.
+
+Next for the Falcon: the BLITTER (COMBEL's; EmuTOS uses it when it finds
+it), VIDEL's horizontal fine scroll, overlay and interlace fields, the
+DSP56001 (retrochips: a catalogue part), IDE, and pin tables -- the
+Falcon schematics (Rev A, G, L) are on the archive, not on the VM;
+fetching them needs Daniel's permission.

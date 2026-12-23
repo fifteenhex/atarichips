@@ -24,7 +24,7 @@
 VERILATOR ?= verilator
 YOSYS     ?= yosys
 
-VFLAGS := --cc --exe --build -j 0 -O2 --x-assign fast --x-initial fast
+VFLAGS := --cc --exe --build -j $(or $(JOBS),0) -O2 --x-assign fast --x-initial fast
 VINC   := $(addprefix -I,$(wildcard rtl/*/))
 VLT    := rtl/atarichips.vlt
 COMMON := rtl/common/ac_sync.sv
