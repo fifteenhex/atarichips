@@ -44,7 +44,11 @@ module tt_video (
     output var logic [7:0]  g,
     output var logic [7:0]  b,
     output var logic        hires,
-    output var logic        underrun
+    output var logic        underrun,
+    // a pulse at the start of a line that shows the last one's data again
+    // (the ST modes' line doubling, vrepeat): for a capture that wants to
+    // keep only the lines that differ
+    output var logic        line_rep
 );
     logic        vframe, vline, vrepeat;
     logic [15:0] sd, md;
@@ -65,6 +69,7 @@ module tt_video (
         .vaddr(mem_addr), .memcfg(), .sync_ext()
     );
 
+    assign line_rep = vrepeat;
     assign dout = soe ? sd : md;
     assign dout_oe = soe || moe;
 endmodule
