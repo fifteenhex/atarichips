@@ -19,6 +19,9 @@
 #              either way nothing was tested, so it counts as a failure
 #              of the suite and not as a catch
 #
+# MUT_JOBS (default 0, every core) caps the parallel jobs of each build;
+# a shared machine wants a small number.
+#
 # Every build and every run is capped at MUT_FSIZE kilobytes of output
 # (`ulimit -f`, default 20480): a defect that makes a testbench print
 # forever would otherwise fill the disk this VM shares with every other
@@ -71,7 +74,7 @@ open(p, "w").write(s)
         case "$f" in /*) srcs="$srcs $f" ;; *) srcs="$srcs $MUT_WORK/rtl/$f" ;; esac
     done
     for f in $MUT_INC; do incs="$incs -I$MUT_WORK/rtl/$f"; done
-    if ! (ulimit -f "$MUT_FSIZE"; verilator --cc --exe --build -j 0 -O1 --x-assign fast --x-initial fast \
+    if ! (ulimit -f "$MUT_FSIZE"; verilator --cc --exe --build -j ${MUT_JOBS:-0} -O1 --x-assign fast --x-initial fast \
             $incs -Mdir "$MUT_WORK/obj" --top-module "$MUT_TOP" ${MUT_TOP_PARAMS:-} \
             "$MUT_WORK/rtl/atarichips.vlt" $srcs "$PWD/$MUT_TB" \
             >"$MUT_WORK/build.log" 2>&1); then
