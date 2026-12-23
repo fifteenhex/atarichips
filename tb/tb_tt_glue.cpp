@@ -140,7 +140,8 @@ static void decoding() {
     decode(0xffff8790, nullptr);
     decode(0xffff8800, "cs_psg");
     decode(0xffff8802, "cs_psg");
-    decode(0xffff8804, nullptr);
+    decode(0xffff8804, "cs_psg");      // the mirrors (UNVERIFIED for the TT; Hatari)
+    decode(0xffff88fe, "cs_psg");
     decode(0xffff8901, "cs_sound");
     decode(0xffff8924, "cs_sound");
     decode(0xffff8961, "cs_rtc");

@@ -61,7 +61,7 @@ module tt_glue #(
     output var logic        cs_stdma,   // FF8600-860F
     output var logic        cs_scsidma, // FF8700-8715
     output var logic        cs_scsi,    // FF8780-878F
-    output var logic        cs_psg,     // FF8800-8803
+    output var logic        cs_psg,     // FF8800-88FF (mirrored)
     output var logic        cs_sound,   // FF8900-893F
     output var logic        cs_rtc,     // FF8960-8963
     output var logic        cs_sccdma,  // FF8C00-8C15
@@ -122,7 +122,12 @@ module tt_glue #(
                 if (r >= 15'h0600 && r <= 15'h060f) cs_stdma = 1'b1;
                 if (r >= 15'h0700 && r <= 15'h0715) cs_scsidma = 1'b1;
                 if (r >= 15'h0780 && r <= 15'h078f) cs_scsi = 1'b1;
-                if (r >= 15'h0800 && r <= 15'h0803) cs_psg = 1'b1;
+                // the PSG answers through FF88FF, its two registers
+                // repeated every four bytes (UNVERIFIED for the TT: the
+                // ST's incomplete decode, which Hatari keeps for the TT
+                // too, "used by most games" -- a MOVEP.L of a sample to
+                // FF8800 writes FF8804 and FF8806 as well)
+                if (r >= 15'h0800 && r <= 15'h08ff) cs_psg = 1'b1;
                 if (r >= 15'h0900 && r <= 15'h093f) cs_sound = 1'b1;
                 if (r >= 15'h0960 && r <= 15'h0963) cs_rtc = 1'b1;
                 if (r >= 15'h0c00 && r <= 15'h0c15) cs_sccdma = 1'b1;
